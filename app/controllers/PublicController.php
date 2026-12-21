@@ -99,6 +99,7 @@ final class PublicController
             'icono' => ['icono_archivo', 'logo.jpg'],
             'hero-principal' => ['hero_principal_archivo', 'hero-principal.jpg'],
             'hero-secundaria' => ['hero_secundaria_archivo', 'hero-secundaria.jpg'],
+            'hero-fondo' => ['hero_fondo_archivo', 'hero-fondo.jpg'],
         ][$kind];
         $filename = (string) ($this->model->settings()[$setting] ?? '');
         $path = $this->config['upload_dir'] . '/' . $filename;

@@ -11,6 +11,13 @@ function app_url(string $path = ''): string
     return APP_BASE_PATH . '/' . ltrim($path, '/');
 }
 
+/** URL de un archivo de public/ con su fecha de cambio: al editarlo, el navegador descarga la versión nueva. */
+function asset_url(string $path): string
+{
+    $file = APP_ROOT . '/public/' . ltrim($path, '/');
+    return app_url($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
 function redirect(string $path): never
 {
     header('Location: ' . app_url($path));
@@ -213,7 +220,7 @@ function send_file(string $path, string $mime, string $cacheControl): never
 /** URL del logo, el icono o las fotos del banner configurados en el panel (o los originales si no hay). */
 function brand_url(string $kind): string
 {
-    return app_url('marca/' . (in_array($kind, ['icono', 'hero-principal', 'hero-secundaria'], true) ? $kind : 'logo'));
+    return app_url('marca/' . (in_array($kind, ['icono', 'hero-principal', 'hero-secundaria', 'hero-fondo'], true) ? $kind : 'logo'));
 }
 
 /** Grupos de textos editables de la web (ver app/site_texts.php). */
@@ -252,6 +259,40 @@ function course_modules(?string $json): array
 {
     $modules = json_decode((string) $json, true);
     return is_array($modules) ? $modules : [];
+}
+
+/**
+ * Colores editables en Configuración: clave => [variable CSS, etiqueta, color por defecto, ayuda].
+ * Los tonos intermedios (bordes, fondos suaves) se calculan en app.css a partir de estos.
+ */
+const THEME_COLORS = [
+    'color_principal' => ['--rosa', 'Color principal', '#94573A', 'Botones, iconos y palabras destacadas. Debe ser oscuro para que el texto blanco de los botones se lea.'],
+    'color_principal_oscuro' => ['--rosa-oscuro', 'Principal oscuro', '#6A3520', 'Botones al pasar el mouse, precios y etiquetas.'],
+    'color_acento' => ['--rosa-vivo', 'Acento claro', '#E4B095', 'Detalles sobre fondo oscuro (sección de cursos).'],
+    'color_fondo' => ['--fondo', 'Fondo', '#F8EEE7', 'Fondo general de la página. Mejor un tono muy claro.'],
+    'color_oscuro' => ['--ciruela', 'Texto y fondo oscuro', '#2B140C', 'Color de los textos y fondo de la sección de cursos.'],
+    'color_texto_suave' => ['--texto-suave', 'Texto secundario', '#6E4C3E', 'Descripciones y textos pequeños.'],
+];
+
+/** Color guardado si es un hexadecimal válido (#RRGGBB); si no, el de por defecto. */
+function theme_color(array $settings, string $key): string
+{
+    $value = strtoupper(trim((string) ($settings[$key] ?? '')));
+    return preg_match('/^#[0-9A-F]{6}$/', $value) ? $value : THEME_COLORS[$key][2];
+}
+
+/** Fuentes y variables de color para el <head> de todas las páginas. */
+function theme_head(array $settings): string
+{
+    $vars = '';
+    foreach (THEME_COLORS as $key => [$variable]) {
+        $vars .= $variable . ':' . theme_color($settings, $key) . ';';
+    }
+    $rgb = implode(',', array_map('hexdec', str_split(substr(theme_color($settings, 'color_principal'), 1), 2)));
+    return '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        . '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Great+Vibes&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">'
+        . '<meta name="theme-color" content="' . theme_color($settings, 'color_principal') . '">'
+        . '<style>:root{' . $vars . '--bs-primary:var(--rosa);--bs-primary-rgb:' . $rgb . ';}</style>';
 }
 
 function money(float|int|string $amount): string

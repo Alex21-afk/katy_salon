@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isabella-studio-v9';
+const CACHE_NAME = 'isabella-studio-v11';
 const APP_SHELL = ['./assets/css/app.css', './assets/js/app.js', './assets/js/admin.js'];
 
 self.addEventListener('install', (event) => {

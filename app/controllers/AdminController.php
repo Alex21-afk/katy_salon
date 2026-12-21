@@ -14,6 +14,7 @@ final class AdminController
         'icono' => ['icono_archivo', 'icono', 2],
         'hero_principal' => ['hero_principal_archivo', 'foto principal', 5],
         'hero_secundaria' => ['hero_secundaria_archivo', 'foto secundaria', 5],
+        'hero_fondo' => ['hero_fondo_archivo', 'foto de fondo', 5],
     ];
     public const MAX_COURSE_MODULES = 3;
     public const INCOME_METHODS = ['efectivo' => 'Efectivo', 'yape' => 'Yape', 'plin' => 'Plin', 'transferencia' => 'Transferencia', 'tarjeta' => 'Tarjeta', 'otro' => 'Otro'];
@@ -68,6 +69,7 @@ final class AdminController
         }
         if ($path === '/admin/login') {
             if ($this->model->hasAdmin()) {
+                $settings = $this->model->settings();
                 require APP_ROOT . '/app/views/admin/login.php';
             } else {
                 redirect('admin/setup');
@@ -130,6 +132,7 @@ final class AdminController
             $openingHours = $this->model->openingHours();
             $settings = array_merge(['whatsapp' => $this->config['whatsapp']], $this->model->settings());
         }
+        $settings ??= $this->model->settings();
         $adminName = $this->model->adminName((int) $_SESSION['admin_id']);
         $csrf = csrf_token();
         require APP_ROOT . '/app/views/admin/dashboard.php';
@@ -158,6 +161,7 @@ final class AdminController
                 }
             }
         }
+        $settings = $this->model->settings();
         $csrf = csrf_token();
         require APP_ROOT . '/app/views/admin/setup.php';
     }
@@ -505,6 +509,30 @@ final class AdminController
         $this->model->saveOpeningHours($hours);
         $this->model->saveSettings(['whatsapp' => $whatsapp ?: $this->config['whatsapp']]);
         flash('success', 'Configuración guardada.');
+        redirect('admin?tab=configuracion');
+    }
+
+    /** Guarda los colores de la página (hexadecimales). "Restaurar" vuelve a los originales. */
+    public function saveColors(): never
+    {
+        $this->requireAdmin();
+        verify_csrf();
+        $reset = ($_POST['action'] ?? '') === 'reset';
+        $sent = is_array($_POST['colors'] ?? null) ? $_POST['colors'] : [];
+        $colors = [];
+        foreach (THEME_COLORS as $key => [, $label]) {
+            $value = strtoupper(trim((string) ($sent[$key] ?? '')));
+            if (!$reset && $value !== '' && !str_starts_with($value, '#')) {
+                $value = '#' . $value;
+            }
+            if (!$reset && !preg_match('/^#[0-9A-F]{6}$/', $value)) {
+                flash('error', 'Revisa "' . $label . '": debe ser un color hexadecimal como #9E6640. No se guardaron los cambios.');
+                redirect('admin?tab=configuracion');
+            }
+            $colors[$key] = $reset ? '' : $value;
+        }
+        $this->model->saveSettings($colors);
+        flash('success', $reset ? 'Se restauraron los colores originales.' : 'Colores guardados. Ya se ven en la página.');
         redirect('admin?tab=configuracion');
     }
 

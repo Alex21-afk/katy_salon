@@ -20,13 +20,9 @@ $brandLink = '<span class="brand-text"><span class="brand-name">' . $t('marca_no
   <meta property="og:description" content="<?= $t('og_description') ?>">
   <meta property="og:type" content="website">
   <meta name="csrf-token" content="<?= e($csrf) ?>"><meta name="app-base" content="<?= e(APP_BASE_PATH) ?>">
-  <meta name="theme-color" content="#de3580">
   <title><?= $t('meta_title') ?></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="icon" href="<?= e(brand_url('icono')) ?>"><link rel="apple-touch-icon" href="<?= e(brand_url('icono')) ?>"><link rel="stylesheet" href="<?= e(app_url('assets/css/app.css')) ?>">
+  <link rel="icon" href="<?= e(brand_url('icono')) ?>"><link rel="apple-touch-icon" href="<?= e(brand_url('icono')) ?>"><link rel="stylesheet" href="<?= e(asset_url('assets/css/app.css')) ?>"><?= theme_head($settings ?? []) ?>
   <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 </head>
 <body>
@@ -49,6 +45,7 @@ $brandLink = '<span class="brand-text"><span class="brand-name">' . $t('marca_no
 
 <main>
   <section class="hero-section">
+    <img class="hero-bg" src="<?= e(brand_url('hero-fondo')) ?>" alt="" width="1280" height="960" fetchpriority="high">
     <div class="container-xl hero-grid">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> <?= $t('hero_eyebrow') ?></p>
@@ -58,7 +55,6 @@ $brandLink = '<span class="brand-text"><span class="brand-name">' . $t('marca_no
           <a class="btn btn-rose" href="#reserva"><?= $t('hero_btn_reservar') ?> <i class="bi bi-arrow-right"></i></a>
           <a class="btn btn-outline-rose" href="#cursos"><?= $t('hero_btn_cursos') ?></a>
         </div>
-        <div class="hero-note"><span class="note-mark">✳</span><span><?= $tl('hero_nota') ?></span></div>
       </div>
       <div class="hero-art" aria-label="Retratos de belleza">
         <div class="hero-photo hero-photo-main"><img src="<?= e(brand_url('hero-principal')) ?>" alt="<?= $t('hero_alt_principal') ?>" width="1440" height="2450" fetchpriority="high"></div>
@@ -238,6 +234,6 @@ foreach ($courses as $course):
 </div>
 <?php endforeach; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-<script src="<?= e(app_url('assets/js/app.js')) ?>" defer></script>
+<script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
 </body>
 </html>

@@ -30,7 +30,6 @@ return [
         'hero_subtitulo' => ['Texto principal', 'Pestañas, cejas y formación profesional con atención personalizada en Lima.', 'long'],
         'hero_btn_reservar' => ['Botón principal', 'Reservar mi cita', 'text'],
         'hero_btn_cursos' => ['Botón secundario', 'Ver cursos con cupos', 'text'],
-        'hero_nota' => ['Nota inclinada', "Tu estilo, tu mirada,\nnuestro cuidado.", 'long'],
         'hero_sello_superior' => ['Sello: palabra superior', 'BEAUTY', 'text'],
         'hero_sello' => ['Sello: texto central', "hecha\npara ti", 'long'],
         'hero_franja_1' => ['Franja inferior: izquierda', 'LIMA, PERÚ', 'text'],

@@ -44,3 +44,21 @@ document.querySelectorAll('.service-edit-form').forEach((form) => {
     }
   });
 });
+// Colores de la página: el cuadro de color y el código hexadecimal se mantienen iguales,
+// y el panel muestra el cambio al instante (se guarda al pulsar "Guardar colores").
+document.querySelectorAll('input[type="color"][data-color-for]').forEach((picker) => {
+  const text = document.getElementById(picker.dataset.colorFor);
+  if (!text) return;
+  const preview = (hex) => document.documentElement.style.setProperty(picker.dataset.colorVar, hex);
+  picker.addEventListener('input', () => {
+    text.value = picker.value.toUpperCase();
+    preview(picker.value);
+  });
+  text.addEventListener('input', () => {
+    const hex = text.value.trim().replace(/^#?/, '#');
+    if (/^#[0-9a-f]{6}$/i.test(hex)) {
+      picker.value = hex.toLowerCase();
+      preview(hex);
+    }
+  });
+});
